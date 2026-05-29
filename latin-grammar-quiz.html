@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latin III — Grammar Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold:#c9a35e;--gold-light:#e8c87a;--cream:#f5e6c8;--dim:rgba(232,220,200,0.6);
+    --bg:#0d1117;--card:rgba(255,255,255,0.03);--border:rgba(100,160,255,0.18);
+    --blue:#7eb8f7;--blue-dark:#3b82f6;--green:#4ade80;--red:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse at 30% 10%,#0d1a2e 0%,#070b12 55%,#0a0d18 100%);
+    min-height:100vh;font-family:'Crimson Pro',Georgia,serif;color:var(--cream);padding:0 16px 80px;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events:none;z-index:0;
+  }
+  #app{position:relative;z-index:1;max-width:640px;margin:0 auto;}
+  .header{display:flex;justify-content:space-between;align-items:center;padding:22px 4px 18px;border-bottom:1px solid var(--border);margin-bottom:14px;}
+  .header-left{display:flex;align-items:center;gap:12px;}
+  .header-icon{font-size:30px;}
+  .header-title{font-family:'IM Fell English',Georgia,serif;font-size:20px;color:var(--blue);letter-spacing:1px;}
+  .header-sub{font-size:11px;color:var(--dim);letter-spacing:2.5px;text-transform:uppercase;margin-top:2px;}
+  .score-chip{background:rgba(126,184,247,0.12);border:1px solid rgba(126,184,247,0.28);border-radius:20px;padding:6px 18px;font-size:15px;color:var(--blue);font-weight:700;}
+  .progress-track{height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;margin-bottom:10px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--blue-dark),var(--blue));border-radius:2px;transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+  .progress-label{font-size:12px;color:var(--dim);margin-bottom:22px;display:flex;align-items:center;gap:8px;}
+  .topic-chip{background:rgba(126,184,247,0.1);border:1px solid rgba(126,184,247,0.22);border-radius:10px;padding:2px 10px;color:var(--blue);font-size:11px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:30px 22px 22px;animation:fadeSlide 0.35s cubic-bezier(.4,0,.2,1);}
+  @keyframes fadeSlide{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .question{font-family:'IM Fell English',Georgia,serif;font-size:21px;line-height:1.45;color:var(--cream);margin-bottom:26px;}
+  .latin{font-style:italic;color:var(--blue);}
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:22px;}
+  .option-btn{display:flex;align-items:center;gap:13px;width:100%;padding:14px 16px;border-radius:11px;cursor:pointer;text-align:left;transition:all 0.2s;font-family:'Crimson Pro',Georgia,serif;font-size:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);color:var(--cream);}
+  .option-btn:hover:not(:disabled){background:rgba(126,184,247,0.1);border-color:rgba(126,184,247,0.3);}
+  .option-btn.selected{background:rgba(126,184,247,0.16);border-color:var(--blue);color:var(--cream);}
+  .option-btn.correct{background:rgba(74,222,128,0.13);border-color:var(--green);color:var(--green);}
+  .option-btn.wrong{background:rgba(248,113,113,0.13);border-color:var(--red);color:var(--red);}
+  .option-label{min-width:27px;height:27px;border-radius:50%;background:rgba(126,184,247,0.15);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;color:var(--blue);}
+  .feedback{display:flex;gap:14px;padding:16px;border-radius:12px;border:1px solid;margin-bottom:22px;align-items:flex-start;animation:fadeSlide 0.25s ease;}
+  .feedback-icon{font-size:22px;flex-shrink:0;margin-top:2px;}
+  .feedback-result{font-size:16px;font-weight:700;margin-bottom:6px;}
+  .feedback-exp{font-size:15px;line-height:1.6;color:rgba(232,220,200,0.78);font-style:italic;}
+  .card-footer{display:flex;justify-content:flex-end;}
+  .btn-primary{background:linear-gradient(135deg,var(--blue-dark),#1d4ed8);color:#fff;border:none;border-radius:11px;padding:13px 32px;font-size:16px;font-weight:700;cursor:pointer;font-family:'Crimson Pro',Georgia,serif;transition:opacity 0.2s,transform 0.15s;}
+  .btn-primary:hover:not(:disabled){transform:translateY(-1px);opacity:0.9;}
+  .btn-primary:disabled{opacity:0.35;cursor:not-allowed;}
+  .btn-secondary{background:transparent;color:var(--blue);border:1px solid rgba(126,184,247,0.35);border-radius:11px;padding:12px 24px;font-size:15px;font-weight:600;cursor:pointer;font-family:'Crimson Pro',Georgia,serif;transition:all 0.2s;}
+  .btn-secondary:hover{background:rgba(126,184,247,0.08);}
+  .finish-card{max-width:560px;margin:40px auto;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:44px 28px;text-align:center;animation:fadeSlide 0.4s ease;}
+  .finish-title{font-family:'IM Fell English',Georgia,serif;font-size:30px;color:var(--blue);margin-bottom:22px;}
+  .grade-badge{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;margin:0 auto 18px;color:#0d1117;font-family:'IM Fell English',Georgia,serif;}
+  .score-text{font-size:22px;font-weight:700;margin-bottom:8px;}
+  .encouragement{font-size:16px;color:var(--dim);font-style:italic;margin-bottom:30px;}
+  .finish-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:26px;}
+  .history-panel{text-align:left;margin-top:24px;display:flex;flex-direction:column;gap:14px;}
+  .history-item{background:rgba(255,255,255,0.03);border-radius:10px;padding:14px 16px;border-left:4px solid;}
+  .history-q{font-size:14px;color:var(--cream);margin-bottom:5px;}
+  .history-ans{font-size:14px;margin:3px 0;}
+  .history-exp{font-size:13px;color:var(--dim);margin-top:6px;line-height:1.55;font-style:italic;}
+  .start-card{max-width:540px;margin:50px auto;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:44px 28px;text-align:center;}
+  .start-title{font-family:'IM Fell English',Georgia,serif;font-size:32px;color:var(--blue);margin:16px 0 8px;}
+  .start-sub{color:var(--dim);font-size:15px;margin-bottom:28px;line-height:1.6;}
+  .topic-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:30px;}
+  .pill{background:rgba(126,184,247,0.1);border:1px solid rgba(126,184,247,0.25);border-radius:20px;padding:5px 14px;font-size:13px;color:var(--blue);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const RAW = [
+  // ── PRESENT ACTIVE PARTICIPLES ──────────────────────────────────────────
+  {
+    topic:"Present Active Participles",
+    q:"What is the nominative singular of the present active participle of <i>video, vidēre</i>?",
+    correct:"videns", wrongs:["vidans","vidiens","viditus"],
+    exp:"The present active participle of video is videns, videntis. 2nd conjugation verbs use -ens for the nominative."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"What is the genitive singular of the present active participle of <i>video, vidēre</i>?",
+    correct:"videntis", wrongs:["vidantis","vidientis","videndi"],
+    exp:"The genitive of videns is videntis. The genitive stem is used for all other cases as a 3rd declension adjective."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"What is the nominative singular of the present active participle of <i>voco, vocare</i>?",
+    correct:"vocans", wrongs:["vocens","vociens","vocatus"],
+    exp:"1st conjugation verbs use -ans for the nominative present active participle. Voco → vocans, vocantis."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"What is the genitive singular of the present active participle of <i>voco, vocare</i>?",
+    correct:"vocantis", wrongs:["vocentis","vocientis","vocandi"],
+    exp:"The genitive of vocans is vocantis. 1st conjugation participles use -antis in the genitive."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"What is the nominative singular of the present active participle of <i>capio, capere</i>?",
+    correct:"capiens", wrongs:["capans","capens","capitus"],
+    exp:"Capio is 3rd i-stem, so it uses -iens for the nominative present active participle: capiens, capientis."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"What is the genitive singular of the present active participle of <i>capio, capere</i>?",
+    correct:"capientis", wrongs:["capantis","capentis","capiendi"],
+    exp:"The genitive of capiens is capientis. 3rd i-stem and 4th conjugation verbs use -ientis in the genitive."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"What is the nominative singular of the present active participle of <i>regredior, regredi</i>?",
+    correct:"regrediens", wrongs:["regredans","regreditus","regreditur"],
+    exp:"Regredior follows the 3rd/4th conjugation pattern, giving regrediens, regredientis — 'going back / returning.'"
+  },
+  {
+    topic:"Present Active Participles",
+    q:"What is the genitive singular of the present active participle of <i>regredior, regredi</i>?",
+    correct:"regredientis", wrongs:["regredantis","regredentis","regressus"],
+    exp:"The genitive of regrediens is regredientis. Deponent verbs form present participles the same way as regular verbs."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"How is <i>vocans</i> translated into English?",
+    correct:"Calling", wrongs:["Having called","About to call","To be called"],
+    exp:"Present active participles translate as '-ing.' Vocans = calling, videns = seeing, capiens = capturing."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"How is <i>videns</i> translated into English?",
+    correct:"Seeing", wrongs:["Having seen","About to see","To be seen"],
+    exp:"Videns (from video, vidēre) translates as 'seeing.' Present participles describe action simultaneous with the main verb."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"How is <i>capiens</i> translated into English?",
+    correct:"Taking / capturing", wrongs:["Having captured","About to capture","To be taken"],
+    exp:"Capiens translates as 'taking' or 'capturing.' It is the present active participle of capio, capere."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"How is <i>regrediens</i> translated into English?",
+    correct:"Going back / returning", wrongs:["Having returned","About to return","To go back"],
+    exp:"Regrediens translates as 'going back' or 'returning.' Even though regredior is deponent, its participle still has an active meaning."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"Which suffix is used for the nominative present active participle of 1st conjugation verbs?",
+    correct:"-ans", wrongs:["-ens","-iens","-atus"],
+    exp:"First conjugation verbs use -ans for the nominative (vocans). The genitive is -antis (vocantis)."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"Which suffix is used for the nominative present active participle of 2nd conjugation verbs?",
+    correct:"-ens", wrongs:["-ans","-iens","-itus"],
+    exp:"Second conjugation verbs use -ens for the nominative (videns). The genitive is -entis (videntis)."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"Which suffix is used for the nominative present active participle of 3rd i-stem and 4th conjugation verbs?",
+    correct:"-iens", wrongs:["-ans","-ens","-itus"],
+    exp:"Third i-stem and 4th conjugation verbs use -iens for the nominative (capiens, regrediens). Genitive is -ientis."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"Present active participles decline like which type of adjective?",
+    correct:"3rd declension one-termination adjective", wrongs:["1st/2nd declension (bonus, bona, bonum)","Indeclinable","4th declension noun"],
+    exp:"Present active participles decline as 3rd declension one-termination adjectives, using the genitive stem for all other forms."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"What is the nominative singular of the present active participle of <i>valeo, valere</i>?",
+    correct:"valens", wrongs:["valans","valiens","valitus"],
+    exp:"Valeo is 2nd conjugation, so its present active participle uses -ens: valens, valentis — meaning 'being strong.'"
+  },
+  {
+    topic:"Present Active Participles",
+    q:"A present active participle must agree with the noun it modifies in which three things?",
+    correct:"Gender, number, and case", wrongs:["Only case","Only number and case","Tense, mood, and voice"],
+    exp:"Like all Latin adjectives, participles agree with their noun in gender, number, and case. This is the fundamental agreement rule."
+  },
+  // ── INFINITIVES ─────────────────────────────────────────────────────────
+  {
+    topic:"Infinitives",
+    q:"What is the present active infinitive of <i>facio, facere, feci, factus</i>?",
+    correct:"facere", wrongs:["fieri","fecisse","factus esse"],
+    exp:"The present active infinitive is the 2nd principal part: facere, meaning 'to do' or 'to make.'"
+  },
+  {
+    topic:"Infinitives",
+    q:"What is the present passive infinitive of <i>facio, facere, feci, factus</i>?",
+    correct:"fieri", wrongs:["facere","fecisse","factus esse"],
+    exp:"Fieri is the IRREGULAR present passive infinitive of facio. Instead of the expected facī, Latin uses fieri — a must-know exception."
+  },
+  {
+    topic:"Infinitives",
+    q:"What is the perfect active infinitive of <i>facio, facere, feci, factus</i>?",
+    correct:"fecisse", wrongs:["facere","fieri","factus esse"],
+    exp:"The perfect active infinitive is formed: perfect stem (fec-) + -isse = fecisse, meaning 'to have done/made.'"
+  },
+  {
+    topic:"Infinitives",
+    q:"What is the perfect passive infinitive of <i>facio, facere, feci, factus</i>?",
+    correct:"factus esse", wrongs:["fecisse","fieri","facere"],
+    exp:"The perfect passive infinitive is: 4th principal part (factus) + esse = factus esse, meaning 'to have been done/made.'"
+  },
+  {
+    topic:"Infinitives",
+    q:"How is the perfect active infinitive formed in Latin?",
+    correct:"Perfect stem + -isse", wrongs:["Present stem + -sse","2nd principal part + -visse","4th principal part + esse"],
+    exp:"Take the 3rd principal part, drop -i to get the perfect stem, then add -isse. For facio: fec- + isse = fecisse."
+  },
+  {
+    topic:"Infinitives",
+    q:"How is the perfect passive infinitive formed in Latin?",
+    correct:"4th principal part + esse", wrongs:["Perfect stem + -isse","Present stem + -ri","2nd principal part + -tus"],
+    exp:"The perfect passive infinitive = 4th principal part (perfect passive participle) + esse. For facio: factus esse."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"What is the genitive singular of the present active participle of <i>disco, discere</i>?",
+    correct:"discentis", wrongs:["discantis","discientis","discendi"],
+    exp:"Disco is 3rd conjugation, so its present active participle is discens, discentis — meaning 'learning.' The genitive is discentis."
+  },
+  {
+    topic:"Present Active Participles",
+    q:"What is the nominative singular of the present active participle of <i>repello, repellere</i>?",
+    correct:"repellens", wrongs:["repellans","repelliens","repulsus"],
+    exp:"Repello is 3rd conjugation, so its present active participle uses -ens: repellens, repellentis — meaning 'driving off.'"
+  },
+  {
+    topic:"Infinitives",
+    q:"The participle in <i>factus esse</i> must agree with what?",
+    correct:"The subject of the infinitive clause", wrongs:["The main verb","The indirect object","Nothing — it is always masculine singular"],
+    exp:"In indirect statement, the participle of the perfect passive infinitive agrees with the subject of the infinitive in gender, number, and case."
+  },
+  // ── CASES & GENERAL GRAMMAR ─────────────────────────────────────────────
+  {
+    topic:"Cases & Grammar",
+    q:"The subject of a Latin sentence must be in which case?",
+    correct:"Nominative", wrongs:["Accusative","Genitive","Ablative"],
+    exp:"The subject of any Latin sentence — the noun performing the action — must be in the nominative case."
+  },
+  {
+    topic:"Cases & Grammar",
+    q:"The direct object of a Latin verb must be in which case?",
+    correct:"Accusative", wrongs:["Nominative","Dative","Genitive"],
+    exp:"Direct objects go in the accusative case. This is the primary use of the accusative and applies to all transitive verbs."
+  },
+  {
+    topic:"Cases & Grammar",
+    q:"In a Latin indirect statement, the subject of the infinitive is put into which case?",
+    correct:"Accusative", wrongs:["Nominative","Dative","Ablative"],
+    exp:"In indirect statement, the subject of the infinitive clause is accusative. Example: Dico eum venire — 'I say that he is coming.'"
+  },
+];
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function buildQs(){
+  return shuffle(RAW).map(r=>{
+    const opts=shuffle([r.correct,...r.wrongs]);
+    return{topic:r.topic,q:r.q,options:opts,correct:opts.indexOf(r.correct),exp:r.exp};
+  });
+}
+
+let questions=[],current=0,selected=null,submitted=false,score=0,history=[],screen='start',showHistory=false;
+const LABELS=['A','B','C','D'];
+
+function getGrade(p){
+  if(p>=90)return{letter:'A',color:'#4ade80'};
+  if(p>=80)return{letter:'B',color:'#86efac'};
+  if(p>=70)return{letter:'C',color:'#fbbf24'};
+  if(p>=60)return{letter:'D',color:'#f97316'};
+  return{letter:'F',color:'#f87171'};
+}
+
+function render(){
+  const app=document.getElementById('app');
+  if(screen==='start'){app.innerHTML=renderStart();return;}
+  if(screen==='finish'){app.innerHTML=renderFinish();return;}
+  app.innerHTML=renderQuiz();
+}
+
+function renderStart(){return`
+<div class="start-card">
+  <div style="font-size:52px">📐</div>
+  <h1 class="start-title">Latin III — Grammar</h1>
+  <p class="start-sub">Ch. 40 &amp; 41 Grammar Quiz<br>30 questions covering participles, infinitives &amp; cases</p>
+  <div class="topic-pills">
+    <span class="pill">📖 Present Active Participles</span>
+    <span class="pill">∞ Infinitives</span>
+    <span class="pill">🔠 Cases</span>
+  </div>
+  <button class="btn-primary" onclick="startQuiz()" style="font-size:18px;padding:15px 40px;">Begin Quiz →</button>
+</div>`;}
+
+function renderQuiz(){
+  const q=questions[current];
+  const pct=(current/questions.length)*100;
+  const opts=q.options.map((opt,i)=>{
+    let cls='option-btn';
+    if(submitted){if(i===q.correct)cls+=' correct';else if(i===selected&&i!==q.correct)cls+=' wrong';}
+    else if(selected===i)cls+=' selected';
+    return`<button class="${cls}" onclick="sel(${i})" ${submitted?'disabled':''}><span class="option-label">${LABELS[i]}</span><span>${opt}</span></button>`;
+  }).join('');
+
+  const fb=submitted?`
+  <div class="feedback" style="background:${selected===q.correct?'rgba(74,222,128,0.1)':'rgba(248,113,113,0.1)'};border-color:${selected===q.correct?'#4ade80':'#f87171'}">
+    <div class="feedback-icon">${selected===q.correct?'✅':'❌'}</div>
+    <div>
+      <div class="feedback-result" style="color:${selected===q.correct?'#4ade80':'#f87171'}">
+        ${selected===q.correct?'Correct! Optime!':`Incorrect — Correct: ${LABELS[q.correct]}. ${q.options[q.correct]}`}
+      </div>
+      <div class="feedback-exp">${q.exp}</div>
+    </div>
+  </div>`:'';
+
+  const btn=!submitted
+    ?`<button class="btn-primary" onclick="submit()" ${selected===null?'disabled':''}>Submit Answer</button>`
+    :`<button class="btn-primary" onclick="next()">${current+1>=questions.length?'See Results 🏆':'Next Question →'}</button>`;
+
+  return`
+  <div class="header">
+    <div class="header-left">
+      <div class="header-icon">📐</div>
+      <div><div class="header-title">Grammar Quiz</div><div class="header-sub">Ch. 40–41</div></div>
+    </div>
+    <div class="score-chip">${score} / ${current}</div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+  <div class="progress-label">Question ${current+1} of ${questions.length} &nbsp;·&nbsp;<span class="topic-chip">${q.topic}</span></div>
+  <div class="card">
+    <h2 class="question">${q.q}</h2>
+    <div class="options">${opts}</div>
+    ${fb}
+    <div class="card-footer">${btn}</div>
+  </div>`;}
+
+function renderFinish(){
+  const pct=Math.round((score/questions.length)*100);
+  const g=getGrade(pct);
+  const enc=pct>=90?'Optime! You have mastered the grammar!':pct>=70?'Bene! A little more practice and you\'ll have it!':'Grammatica difficilis est. Keep reviewing!';
+  const hist=showHistory?`<div class="history-panel">${history.map((h,i)=>`
+    <div class="history-item" style="border-color:${h.sel===h.cor?'#4ade80':'#f87171'}">
+      <p class="history-q"><strong>Q${i+1}:</strong> ${h.q.q}</p>
+      <p class="history-ans" style="color:${h.sel===h.cor?'#4ade80':'#f87171'}">Your answer: ${LABELS[h.sel]} — ${h.q.options[h.sel]}</p>
+      ${h.sel!==h.cor?`<p class="history-ans" style="color:#4ade80">Correct: ${LABELS[h.cor]} — ${h.q.options[h.cor]}</p>`:''}
+      <p class="history-exp">${h.q.exp}</p>
+    </div>`).join('')}</div>`:'';
+  return`
+  <div class="finish-card">
+    <div style="font-size:52px">📐</div>
+    <h1 class="finish-title">Quiz Complete!</h1>
+    <div class="grade-badge" style="background:${g.color}">${g.letter}</div>
+    <p class="score-text">${score} / ${questions.length} correct — ${pct}%</p>
+    <p class="encouragement">${enc}</p>
+    <div class="finish-btns">
+      <button class="btn-primary" onclick="restart()">🔄 Retake Quiz</button>
+      <button class="btn-secondary" onclick="toggleHist()">📜 ${showHistory?'Hide':'Review'} Answers</button>
+    </div>
+    ${hist}
+  </div>`;}
+
+function startQuiz(){questions=buildQs();current=0;selected=null;submitted=false;score=0;history=[];screen='quiz';render();}
+function sel(i){if(submitted)return;selected=i;render();}
+function submit(){if(selected===null)return;submitted=true;if(selected===questions[current].correct)score++;render();}
+function next(){history.push({q:questions[current],sel:selected,cor:questions[current].correct});if(current+1>=questions.length){screen='finish';render();return;}current++;selected=null;submitted=false;render();}
+function toggleHist(){showHistory=!showHistory;render();}
+function restart(){showHistory=false;screen='start';render();}
+render();
+</script>
+</body>
+</html>
